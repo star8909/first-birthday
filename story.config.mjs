@@ -57,12 +57,23 @@ export const stills = [
   {
     // The joint between the envelope and the party: both clips meet on a
     // frame of plain light, so the scene changes under it instead of cutting.
+    // It is painted without a reference: an edit of the envelope photo keeps
+    // the envelope clearly visible, and the film then shows it twice.
     id: 'glow',
-    from: ['opened'],
     prompt:
-      'The warm light from inside the envelope has bloomed to fill the entire frame: an almost ' +
-      'pure soft cream-gold glow, the envelope and paper barely visible as the faintest outline ' +
-      'beneath the light.',
+      'An abstract frame of pure soft light and nothing else: an even luminous cream-gold glow ' +
+      'filling the entire frame edge to edge, slightly brighter at the centre, with a faint ' +
+      'warm haze and the gentlest grain, no objects, no shapes, no envelope, no paper.',
+  },
+  {
+    // Establishing shot of the party before the camera moves in on the table.
+    id: 'hall',
+    prompt:
+      'A wide establishing view of a sunlit traditional Korean hanok banquet room prepared for a ' +
+      "first birthday: wooden lattice windows pouring soft morning light across a pale floor, " +
+      'a painted flower folding screen at the far end, and before it a colourful dol table of ' +
+      'rainbow rice cakes and fruit, a small toddler in a saekdong striped hanbok seen from ' +
+      'behind sitting on a silk cushion in front of it, small in the frame, face not visible.',
   },
   {
     id: 'table',
@@ -80,6 +91,14 @@ export const stills = [
       "Closer now: the toddler's tiny hand reaches out over a silk cloth laid with the doljabi " +
       'objects, a skein of white thread, a pencil, a gold coin and a small wooden stethoscope, ' +
       'the hand about to pick one, the face still not visible.',
+  },
+  {
+    // The doljabi pick: white thread wishes the child a long life.
+    id: 'grabbed',
+    from: ['doljabi'],
+    prompt:
+      "The toddler's tiny hand has picked up the skein of white thread and lifts it a little " +
+      'above the silk cloth, the other objects still lying below, the face still not visible.',
   },
 ];
 
@@ -101,16 +120,25 @@ export const clips = [
     to: 'glow',
     motion:
       'The camera slowly pushes in toward the open envelope as the warm light inside swells and ' +
-      'brightens until the soft glow fills the whole frame.',
+      'brightens until the glow washes out everything and fills the whole frame.',
   },
   {
     id: 'arriving',
     from: 'glow',
+    to: 'hall',
+    motion:
+      'Out of the bright glow the sunlit banquet room slowly forms: lattice windows, the ' +
+      'folding screen and the small toddler before the dol table emerge from the light as it ' +
+      'settles into warm morning sunlight. Nothing from before the glow reappears; one ' +
+      'continuous dissolve with no cut.',
+  },
+  {
+    id: 'approaching',
+    from: 'hall',
     to: 'table',
     motion:
-      'The bright glow slowly softens and clears like morning haze, gradually revealing the ' +
-      'toddler in a hanbok sitting before the colourful first-birthday table; one continuous ' +
-      'dissolve with no cut.',
+      'A slow, steady cinematic dolly forward across the room toward the toddler and the dol ' +
+      'table, dust motes drifting in the window light, the toddler sitting still on the cushion.',
   },
   {
     id: 'doljabi',
@@ -119,6 +147,14 @@ export const clips = [
     motion:
       'The camera glides slowly closer over the toddler\'s shoulder as a tiny hand reaches out ' +
       'toward the objects laid on the silk cloth.',
+  },
+  {
+    id: 'grabbing',
+    from: 'doljabi',
+    to: 'grabbed',
+    motion:
+      'The tiny hand closes around the skein of white thread and gently lifts it up, the camera ' +
+      'easing in slightly, soft light catching the silk threads.',
   },
 ];
 
