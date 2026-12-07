@@ -75,21 +75,7 @@ export async function convertImage(input, output, { width, quality }) {
   ]);
 }
 
-// Saves the final frame of a video as a PNG.
-export async function extractLastFrame(input, output) {
-  await mkdir(path.dirname(output), { recursive: true });
-  await runFfmpeg([
-    '-hide_banner',
-    '-loglevel', 'error',
-    '-y',
-    '-sseof', '-1',
-    '-i', input,
-    '-update', '1',
-    output,
-  ]);
-}
-
-// Saves a still as a JPEG small enough to send inline as a generation reference.
+// Saves a still as a JPEG small enough to send as a generation reference.
 export async function convertReference(input, output, { width }) {
   await mkdir(path.dirname(output), { recursive: true });
   await runFfmpeg([

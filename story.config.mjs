@@ -2,8 +2,8 @@
 // invitation.
 //
 // The invitation opens with one continuous film: each clip runs from one still
-// to the next (Muse Video, guided by both stills), so consecutive clips meet
-// on nearly the same image and the scroll does not visibly cut. Clip ids must match the
+// to the next (pinned to both stills as first and last frame), so consecutive
+// clips meet on the same image and the scroll does not visibly cut. Clip ids must match the
 // `data-clip` attributes in index.html. A mobile invitation is read on a
 // phone, so the film is rendered in portrait only; wider screens show it in a
 // phone-width column.
@@ -28,7 +28,7 @@ export const formats = {
       'calm uncluttered space in the top third',
     imageRatio: '9:16',
     videoRatio: '9:16',
-    // Muse Video renders 720p only, so frames are not upscaled past it.
+    // Clips render at 720p, so frames are not upscaled past it.
     frameWidth: 720,
   },
 };
@@ -83,9 +83,9 @@ export const stills = [
   },
 ];
 
-// Each clip animates from one still to the next. A clip that starts where an
-// earlier clip ends is animated from that clip's actual last frame, so the
-// film never jumps; its `to` still guides where the motion lands.
+// Each clip animates from its `from` still (first frame) to its `to` still
+// (last frame), so a clip that starts where an earlier one ends begins on the
+// exact image that clip finished on.
 export const clips = [
   {
     id: 'opening',
@@ -175,14 +175,10 @@ export const imageSettings = {
 };
 
 export const videoSettings = {
-  model: 'muse-video-ext',
+  // Grok Imagine Video 1.5 pins a clip to a first and a last frame at up to 720p.
+  model: 'grok-imagine-1.5-video-ext',
   duration: 5,
   resolution: '720p',
-  // Muse Video has no first- and last-frame controls; this prefix asks it to
-  // open on the first reference image and settle on the second.
-  framing:
-    'Begin exactly on the first reference image and end exactly on the second reference image, ' +
-    'one continuous shot with no cut.',
   // Appended to every clip's motion prompt. The doljabi clip shows the
   // toddler's hand, so hands are not ruled out here.
   motionStyle: 'Smooth slow cinematic motion, no text appears, faces are never shown clearly.',
@@ -198,5 +194,5 @@ export const frameSettings = {
 // estimate. Check https://apimart.ai/pricing for current rates.
 export const estimatePricing = {
   imageUsd: 0.015,
-  videoUsdPerSecond: 0.0024,
+  videoUsdPerSecond: 0.0102,
 };

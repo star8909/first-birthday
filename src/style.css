@@ -18,7 +18,10 @@
   --sunday: #b4655c;
   --saturday: #5f7896;
   --desk: #ecebe7;
-  --scrim: rgba(251, 250, 247, 0.78);
+  --scrim: rgba(251, 250, 247, 0.86);
+  /* Soft paper-coloured glow that keeps film captions readable where the
+     scrim thins out over a bright or busy frame. */
+  --halo: 0 0 14px rgba(251, 250, 247, 0.95), 0 0 2px rgba(251, 250, 247, 0.9);
   --serif: 'MaruBuri', 'Nanum Myeongjo', 'AppleMyungjo', serif;
   --sans: 'Pretendard Variable', Pretendard, system-ui, -apple-system, 'Apple SD Gothic Neo',
     'Malgun Gothic', sans-serif;
@@ -113,7 +116,15 @@ a {
   position: absolute;
   inset: 0;
   z-index: 3;
-  background: linear-gradient(180deg, var(--scrim) 0%, transparent 36%);
+  /* Covers the caption block (top 10svh to about 34svh) at full strength,
+     then fades so the lower film stays clear. */
+  background: linear-gradient(
+    180deg,
+    var(--scrim) 0%,
+    var(--scrim) 30%,
+    rgba(251, 250, 247, 0.4) 44%,
+    transparent 58%
+  );
   pointer-events: none;
 }
 
@@ -133,6 +144,7 @@ a {
   justify-items: center;
   gap: 16px;
   text-align: center;
+  text-shadow: var(--halo);
 }
 
 /* Small spaced capitals above every title. */
@@ -161,6 +173,17 @@ a {
   font-size: 14px;
   line-height: 1.8;
   color: var(--ink-soft);
+}
+
+/* Over the film the soft greys read too faint, so captions use darker ink. */
+.chapter__copy .eyebrow {
+  font-size: 11px;
+  color: rgba(43, 39, 35, 0.78);
+}
+
+.chapter__copy .chapter__body {
+  font-size: 15px;
+  color: rgba(43, 39, 35, 0.82);
 }
 
 /* Tap target on the sealed envelope that plays the opening. */

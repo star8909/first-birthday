@@ -1,15 +1,14 @@
 // Generates the story with APIMart, once per format (see `formats` in
 // story.config.mjs): the key stills (GPT Image 2), the clips that run from
-// one still to the next (Muse Video, guided by both stills), the scroll
-// frame sequences and the decorative extras.
-// A clip that continues an earlier clip starts from that clip's actual last
-// frame, so it is regenerated whenever the earlier clip changes.
+// one still to the next (Grok Imagine Video, pinned to both stills as its
+// first and last frames), the scroll frame sequences and the decorative extras.
+// Consecutive clips share the still between them, so the film never jumps.
 // Paid results are cached in generated/ and skipped unless --force.
 //
 // Usage: npm run generate -- [--format landscape,portrait]
 //                            [--step image,video,frames] [--force] [--yes]
 
-import { existsSync, statSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
@@ -32,7 +31,6 @@ import {
   convertImage,
   convertReference,
   extractFrames,
-  extractLastFrame,
 } from './lib/frames.mjs';
 
 const STEPS = ['image', 'video', 'frames'];
@@ -86,34 +84,14 @@ function selectFormats() {
 
 const stillPath = (id, format) => path.join(generatedDir, 'stills', format, `${id}.png`);
 const clipPath = (id, format) => path.join(generatedDir, 'clips', format, `${id}.mp4`);
-const lastFramePath = (id, format) => path.join(generatedDir, 'clips', format, `${id}.last.png`);
 const extraPath = (id) => path.join(generatedDir, 'extras', `${id}.png`);
-// JPEG copies of stills and frames, sent inline as generation references.
+// JPEG copies of stills, sent as generation references.
 const referencePath = (file) =>
   path.join(generatedDir, 'references', `${path.relative(generatedDir, file).replaceAll(path.sep, '-')}.jpg`);
 
 const isPending = (file) => values.force || !existsSync(file);
 
-// The earlier clip that ends on the still this clip starts from, if any.
-const predecessorOf = (clip) =>
-  clips.slice(0, clips.indexOf(clip)).findLast((other) => other.to === clip.from);
-
-// Clips (in order) that need rendering: missing ones, and any clip whose
-// predecessor is being re-rendered or was rendered after it.
-function pendingClips(format) {
-  const pending = new Set();
-  for (const clip of clips) {
-    const file = clipPath(clip.id, format);
-    const predecessor = predecessorOf(clip);
-    const stale =
-      predecessor &&
-      (pending.has(predecessor) ||
-        (existsSync(file) &&
-          statSync(clipPath(predecessor.id, format)).mtimeMs > statSync(file).mtimeMs));
-    if (isPending(file) || stale) pending.add(clip);
-  }
-  return [...pending];
-}
+const pendingClips = (format) => clips.filter((clip) => isPending(clipPath(clip.id, format)));
 
 // Lists the paid calls this run will make so the user can approve the cost.
 function planRun(selectedFormats, steps) {
@@ -131,18 +109,19 @@ function planRun(selectedFormats, steps) {
   return { images, videos, cost };
 }
 
-// Encodes local stills as inline references. The JPEG is rewritten each time,
+// Writes JPEG references of local stills. The JPEG is rewritten each time,
 // because the still it comes from may have just been regenerated.
-async function references(files) {
-  const jpegs = await Promise.all(
+const referenceJpegs = (files) =>
+  Promise.all(
     files.map(async (file) => {
       const jpeg = referencePath(file);
       await convertReference(file, jpeg, { width: imageSettings.referenceWidth });
       return jpeg;
     }),
   );
-  return referenceUris(jpegs);
-}
+
+// Image edits take references inline as data URIs.
+const references = async (files) => referenceUris(await referenceJpegs(files));
 
 function requireFile(file, hint) {
   if (!existsSync(file)) throw new Error(`Missing ${path.relative('.', file)}: ${hint}`);
@@ -178,26 +157,25 @@ async function generateStill(client, still, format) {
   await download(url, stillPath(still.id, format));
 }
 
-// Muse Video has no first- and last-frame controls, so the clip is guided by
-// both ends as reference images and told to open on the first and settle on
-// the second. Consecutive clips therefore meet close to, not exactly on, the
-// same image.
+// The clip is pinned to its two stills as first and last frame. Grok Imagine
+// takes frames only as public URLs, so the stills are uploaded first.
 async function generateClip(client, clip, format) {
   const { videoRatio } = formats[format];
   const hint = 'run the image step first';
-  const predecessor = predecessorOf(clip);
-  let first = stillPath(clip.from, format);
-  if (predecessor) {
-    first = lastFramePath(predecessor.id, format);
-    await extractLastFrame(requireFile(clipPath(predecessor.id, format), 'render clips in order'), first);
-  }
+  const ends = [clip.from, clip.to].map((id) => requireFile(stillPath(id, format), hint));
+  const [first, last] = await Promise.all(
+    (await referenceJpegs(ends)).map((jpeg) => client.uploadImage(jpeg)),
+  );
   const [url] = await client.generateVideo({
     model: videoSettings.model,
-    prompt: `${videoSettings.framing} ${clip.motion} ${videoSettings.motionStyle}`,
-    image_urls: await references([requireFile(first, hint), requireFile(stillPath(clip.to, format), hint)]),
+    prompt: `${clip.motion} ${videoSettings.motionStyle}`,
+    image_with_roles: [
+      { url: first, role: 'first_frame' },
+      { url: last, role: 'last_frame' },
+    ],
     duration: videoSettings.duration,
     resolution: videoSettings.resolution,
-    aspect_ratio: videoRatio,
+    size: videoRatio,
   });
   if (!url) throw new Error(`Clip "${clip.id}" finished without a video`);
   await download(url, clipPath(clip.id, format));
@@ -260,15 +238,15 @@ async function main() {
   }
 
   if (steps.includes('video')) {
-    // Chained clips render in order within a format; formats run in parallel.
+    // Each clip depends only on its two stills, so all clips render in parallel.
     await Promise.all(
-      selectedFormats.map(async (format) => {
-        for (const clip of pendingClips(format)) {
+      selectedFormats.flatMap((format) =>
+        pendingClips(format).map(async (clip) => {
           console.log(`[${clip.id}/${format}] animating clip…`);
           await generateClip(client, clip, format);
           console.log(`[${clip.id}/${format}] clip ready`);
-        }
-      }),
+        }),
+      ),
     );
   }
 
