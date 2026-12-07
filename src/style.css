@@ -1,0 +1,783 @@
+/* MaruBuri from Naver's Hangeul font CDN; one weight keeps the download small. */
+@font-face {
+  font-family: 'MaruBuri';
+  font-weight: 400;
+  font-display: swap;
+  src:
+    url('https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-Regular.woff2') format('woff2'),
+    url('https://hangeul.pstatic.net/hangeul_static/webfont/MaruBuri/MaruBuri-Regular.woff') format('woff');
+}
+
+:root {
+  --paper: #fbfaf7;
+  --tint: #f3f1ec;
+  --ink: #2b2723;
+  --ink-soft: rgba(43, 39, 35, 0.6);
+  --ink-faint: rgba(43, 39, 35, 0.38);
+  --line: rgba(43, 39, 35, 0.12);
+  --sunday: #b4655c;
+  --saturday: #5f7896;
+  --desk: #ecebe7;
+  --scrim: rgba(251, 250, 247, 0.78);
+  --serif: 'MaruBuri', 'Nanum Myeongjo', 'AppleMyungjo', serif;
+  --sans: 'Pretendard Variable', Pretendard, system-ui, -apple-system, 'Apple SD Gothic Neo',
+    'Malgun Gothic', sans-serif;
+  --column: 480px;
+  --gutter: 32px;
+  /* Bottom-anchored stage controls clear the browser toolbar when it is shown
+     (see the @supports rule below). */
+  --toolbar-overlap: 0px;
+  --hint-bottom: calc(max(28px, env(safe-area-inset-bottom, 0px)) + var(--toolbar-overlap));
+  color-scheme: light;
+}
+
+/* The stage is sized to the largest viewport, so on mobile its lowest strip
+   sits behind the browser toolbar while the toolbar is shown. */
+@supports (height: 100lvh) {
+  :root {
+    --toolbar-overlap: calc(100lvh - 100svh);
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+body {
+  background: var(--desk);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  -webkit-font-smoothing: antialiased;
+  /* Korean wraps between words, not between syllables. */
+  word-break: keep-all;
+}
+
+a {
+  color: inherit;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* The invitation column: full width on a phone, a centred phone-width card on
+   wider screens. */
+.invite {
+  width: 100%;
+  max-width: var(--column);
+  margin-inline: auto;
+  background: var(--paper);
+  box-shadow: 0 0 60px rgba(43, 39, 35, 0.08);
+}
+
+/* Story: a pinned stage over a stack of scroll-length chapters. Both share
+   one grid cell, so the stage sticks for the whole opening and scrolls away
+   with its last screen. */
+
+.story {
+  display: grid;
+}
+
+.story__stage,
+.story__chapters {
+  grid-area: 1 / 1;
+}
+
+.story__stage {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  align-self: start;
+  /* The largest viewport keeps the stage covering the screen while the mobile
+     toolbar slides away, without resizing the canvas mid-scroll. */
+  height: 100vh;
+  height: 100lvh;
+  overflow: clip;
+}
+
+.story__canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--paper);
+}
+
+.story__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background: linear-gradient(180deg, var(--scrim) 0%, transparent 36%);
+  pointer-events: none;
+}
+
+.chapter {
+  position: relative;
+  height: calc(var(--length) * 1svh);
+}
+
+/* Copy swaps in place while its chapter is on screen (see main.js). */
+.chapter__copy {
+  position: absolute;
+  top: 10svh;
+  left: var(--gutter);
+  right: var(--gutter);
+  z-index: 5;
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  text-align: center;
+}
+
+/* Small spaced capitals above every title. */
+.eyebrow {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.chapter__title {
+  font-family: var(--serif);
+  font-size: clamp(24px, 6.6vw, 30px);
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: -0.02em;
+}
+
+.chapter__title--date {
+  font-size: clamp(30px, 8.4vw, 38px);
+  letter-spacing: 0.08em;
+}
+
+.chapter__body {
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--ink-soft);
+}
+
+/* Tap target on the sealed envelope that plays the opening. */
+.open-hint {
+  position: absolute;
+  bottom: var(--hint-bottom);
+  left: 50%;
+  z-index: 5;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 12px 20px;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  letter-spacing: 0.2em;
+  white-space: nowrap;
+  translate: -50% 0;
+  cursor: pointer;
+}
+
+.open-hint__track {
+  position: relative;
+  width: 1px;
+  height: 36px;
+  overflow: hidden;
+  background: color-mix(in srgb, currentColor 20%, transparent);
+}
+
+.open-hint__track::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  animation: open-hint 1.8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+
+@keyframes open-hint {
+  from {
+    translate: 0 -100%;
+  }
+  to {
+    translate: 0 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .open-hint__track::after {
+    animation: none;
+  }
+}
+
+/* Sections after the film: plain paper, wide margins, no boxes. */
+
+.section {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+  padding: 104px var(--gutter);
+  background: var(--paper);
+  text-align: center;
+}
+
+/* A short hairline between sections instead of full-width rules. */
+.section + .section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 40px;
+  height: 1px;
+  background: var(--line);
+  translate: -50% 0;
+}
+
+.section__title {
+  font-family: var(--serif);
+  font-size: 21px;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+.section__lead {
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--ink-soft);
+}
+
+.section__note {
+  font-size: 11px;
+  color: var(--ink-faint);
+}
+
+.btn {
+  width: 100%;
+  padding: 16px;
+  border: 0;
+  border-radius: 4px;
+  background: var(--ink);
+  color: var(--paper);
+  font: inherit;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: opacity 0.3s;
+}
+
+.btn:hover,
+.btn:focus-visible {
+  opacity: 0.85;
+}
+
+.chip {
+  padding: 6px 12px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: border-color 0.3s;
+}
+
+.chip:hover,
+.chip:focus-visible {
+  border-color: var(--ink);
+}
+
+/* Greeting */
+
+.greeting__poem {
+  font-family: var(--serif);
+  font-size: 15px;
+  line-height: 2.2;
+  color: var(--ink);
+}
+
+.greeting__family {
+  display: grid;
+  gap: 12px;
+  margin-top: 28px;
+  font-size: 14px;
+}
+
+.greeting__family div {
+  display: flex;
+  justify-content: center;
+  align-items: baseline;
+  gap: 10px;
+}
+
+.greeting__family dt span {
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.greeting__family dd {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 16px;
+}
+
+/* Date: scratch cards, calendar and countdown */
+
+.scratch-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+  margin-top: 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.scratch-card {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1 / 1.15;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--tint);
+}
+
+.scratch-card__value {
+  font-family: var(--serif);
+  font-size: 19px;
+}
+
+.scratch-card__foil {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+  transition: opacity 0.6s ease;
+}
+
+.scratch-card__foil[data-cleared='true'] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.calendar {
+  width: 100%;
+  margin-top: 36px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+}
+
+.calendar__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.calendar__table caption {
+  margin-bottom: 18px;
+  font-family: var(--serif);
+  font-size: 16px;
+}
+
+.calendar__table th {
+  padding-bottom: 12px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+.calendar__table td {
+  height: 40px;
+}
+
+.calendar__table :is(th, td):first-child {
+  color: var(--sunday);
+}
+
+.calendar__table :is(th, td):last-child {
+  color: var(--saturday);
+}
+
+.calendar__table .calendar__day--event {
+  position: relative;
+  color: var(--paper);
+}
+
+.calendar__table .calendar__day--event::before {
+  content: '';
+  position: absolute;
+  inset: 50% auto auto 50%;
+  z-index: -1;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--ink);
+  translate: -50% -50%;
+}
+
+.calendar__table tbody td {
+  position: relative;
+  z-index: 0;
+}
+
+.countdown {
+  display: grid;
+  gap: 14px;
+  width: 100%;
+  margin-top: 28px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+}
+
+.countdown__label {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  color: var(--ink-soft);
+}
+
+.countdown__units {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  font-size: 12px;
+  color: var(--ink-soft);
+}
+
+.countdown__units b {
+  margin-right: 3px;
+  font-family: var(--serif);
+  font-size: 26px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+/* Gallery: a swipeable strip */
+
+.gallery__track {
+  display: flex;
+  gap: 8px;
+  width: calc(100% + 2 * var(--gutter));
+  margin-top: 8px;
+  padding: 0 var(--gutter);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--gutter);
+  scrollbar-width: none;
+  list-style: none;
+}
+
+.gallery__track li {
+  flex: 0 0 82%;
+  scroll-snap-align: start;
+}
+
+.gallery__track img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+}
+
+.gallery__hint {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--ink-faint);
+}
+
+/* Venue */
+
+.venue__image {
+  display: block;
+  width: calc(100% + 2 * var(--gutter));
+  max-width: none;
+  aspect-ratio: 3 / 2;
+  margin-top: 8px;
+  object-fit: cover;
+}
+
+.venue__place {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.venue__name {
+  font-family: var(--serif);
+  font-size: 18px;
+}
+
+.venue__address {
+  margin-bottom: 8px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+/* The three map apps sit in one row, split by hairlines. */
+.venue__maps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+  border-block: 1px solid var(--line);
+}
+
+.map-link {
+  padding: 15px 6px;
+  font-size: 13px;
+  text-decoration: none;
+  transition: background-color 0.3s;
+}
+
+.map-link + .map-link {
+  border-left: 1px solid var(--line);
+}
+
+.map-link:hover,
+.map-link:focus-visible {
+  background: var(--tint);
+}
+
+.venue__ways {
+  display: grid;
+  gap: 16px;
+  width: 100%;
+  margin-top: 12px;
+  text-align: left;
+  font-size: 13px;
+}
+
+.venue__ways div {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  gap: 12px;
+}
+
+.venue__ways dt {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.venue__ways dd {
+  margin: 0;
+  line-height: 1.7;
+  color: var(--ink-soft);
+}
+
+/* Gift accounts */
+
+.account {
+  width: 100%;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+.account:first-of-type {
+  border-top: 1px solid var(--line);
+}
+
+.account summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 18px 4px;
+  font-size: 14px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.account summary::-webkit-details-marker {
+  display: none;
+}
+
+/* A plus that turns into a minus while the list is open. */
+.account summary::after {
+  content: '+';
+  font-size: 18px;
+  font-weight: 300;
+  color: var(--ink-soft);
+}
+
+.account[open] summary::after {
+  content: '−';
+}
+
+.account ul {
+  display: grid;
+  gap: 14px;
+  padding: 0 4px 20px;
+  list-style: none;
+}
+
+.account li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+/* RSVP */
+
+.rsvp__form {
+  display: grid;
+  gap: 22px;
+  width: 100%;
+  margin-top: 8px;
+  text-align: left;
+}
+
+.segmented {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+}
+
+.segmented legend {
+  margin-bottom: 10px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.segmented label {
+  -webkit-tap-highlight-color: transparent;
+  position: relative;
+  padding: 13px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font-size: 14px;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background-color 0.3s,
+    border-color 0.3s,
+    color 0.3s;
+}
+
+.segmented input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.segmented label:has(input:checked) {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.segmented label:has(input:focus-visible) {
+  outline: 1px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.field {
+  display: grid;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+/* Inputs are a single underline. */
+.field input {
+  padding: 10px 2px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  transition: border-color 0.3s;
+}
+
+.field input:focus-visible {
+  border-bottom-color: var(--ink);
+  outline: none;
+}
+
+.rsvp__form .btn {
+  margin-top: 10px;
+}
+
+.rsvp__done {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 28px 18px;
+  border-block: 1px solid var(--line);
+}
+
+.rsvp__summary {
+  font-family: var(--serif);
+  font-size: 16px;
+  line-height: 1.8;
+}
+
+/* Footer */
+
+.footer {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  justify-items: center;
+  gap: 20px;
+  padding: 88px var(--gutter) calc(88px + env(safe-area-inset-bottom, 0px));
+  background: var(--tint);
+  text-align: center;
+}
+
+.footer__thanks {
+  font-family: var(--serif);
+  font-size: 16px;
+}
+
+.footer__names {
+  font-size: 10px;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+/* Toast for copy results */
+
+.toast {
+  position: fixed;
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  left: 50%;
+  z-index: 30;
+  max-width: min(420px, calc(100vw - 32px));
+  padding: 12px 18px;
+  border-radius: 4px;
+  background: var(--ink);
+  color: var(--paper);
+  font-size: 13px;
+  text-align: center;
+  opacity: 0;
+  translate: -50% 12px;
+  pointer-events: none;
+  transition:
+    opacity 0.3s ease,
+    translate 0.3s ease;
+}
+
+.toast[data-visible='true'] {
+  opacity: 1;
+  translate: -50% 0;
+}

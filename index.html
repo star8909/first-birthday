@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>하온이의 첫 생일에 초대합니다</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%232b2723'/%3E%3Ctext x='16' y='21' font-size='14' text-anchor='middle' fill='%23fffdf8' font-family='serif'%3E1%3C/text%3E%3C/svg%3E" />
+    <meta name="description" content="2027년 3월 20일 토요일 낮 12시, 온담 가든에서 정하온의 첫 생일 돌잔치를 엽니다." />
+    <link rel="preconnect" href="https://hangeul.pstatic.net" crossorigin />
+    <link
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <!-- The invitation is a phone-width column; wider screens centre it. -->
+    <div class="invite">
+      <!-- The stage stays pinned while the opening scrolls and plays one
+           continuous film on its canvas. Each [data-clip] chapter scrubs the
+           frames in src/assets/clips/<id>/portrait/ across its scroll length
+           (--length, in viewport heights); the last chapter holds the final
+           frame. The [data-copy] blocks pair with the chapters in order, and
+           the open hint plays the film up to the [data-open-to] chapter. -->
+      <main class="story" id="top">
+        <div class="story__stage" data-stage>
+          <canvas class="story__canvas" data-film aria-hidden="true"></canvas>
+          <div class="story__scrim" aria-hidden="true"></div>
+
+          <div class="chapter__copy" data-copy>
+            <p class="eyebrow">First Birthday</p>
+            <h1 class="chapter__title" id="title-opening" data-lines>소중한 분께<br />편지를 보냅니다</h1>
+          </div>
+
+          <div class="chapter__copy" data-copy>
+            <p class="eyebrow">Save the date</p>
+            <h2 class="chapter__title chapter__title--date" id="title-glowing" data-lines>2027. 03. 20</h2>
+          </div>
+
+          <div class="chapter__copy" data-copy>
+            <p class="eyebrow">Saturday, 12 PM</p>
+            <h2 class="chapter__title" id="title-arriving" data-lines>하온이의<br />첫 번째 봄</h2>
+            <p class="chapter__body">온담 가든</p>
+          </div>
+
+          <div class="chapter__copy" data-copy>
+            <p class="eyebrow">Doljabi</p>
+            <h2 class="chapter__title" id="title-doljabi" data-lines>무엇을<br />잡을까요?</h2>
+          </div>
+
+          <div class="chapter__copy" data-copy>
+            <p class="eyebrow">Haon is turning one</p>
+            <h2 class="chapter__title" id="title-hold" data-lines>하온이가<br />첫 돌을 맞았어요</h2>
+            <p class="chapter__body">아래로 내려 초대장을 읽어주세요</p>
+          </div>
+
+          <button class="open-hint" type="button" data-open-hint>
+            <span>봉투를 열어주세요</span>
+            <span class="open-hint__track" aria-hidden="true"></span>
+          </button>
+        </div>
+
+        <div class="story__chapters">
+          <section class="chapter" data-clip="opening" aria-labelledby="title-opening" style="--length: 180"></section>
+          <section class="chapter" data-clip="glowing" aria-labelledby="title-glowing" style="--length: 140"></section>
+          <!-- The glow dissolves into the party early in this clip, so the
+               ease gives that dissolve more of the scroll. -->
+          <section class="chapter" data-clip="arriving" data-ease="power2.in" aria-labelledby="title-arriving" style="--length: 240"></section>
+          <section class="chapter" data-clip="doljabi" data-open-to aria-labelledby="title-doljabi" style="--length: 200"></section>
+          <section class="chapter" aria-labelledby="title-hold" style="--length: 160"></section>
+        </div>
+      </main>
+
+      <section class="section greeting" aria-labelledby="title-greeting">
+        <p class="eyebrow">Invitation</p>
+        <h2 class="section__title" id="title-greeting">초대합니다</h2>
+        <p class="greeting__poem">
+          작고 여린 손으로 처음 세상을 잡던 날부터<br />
+          어느새 한 해가 지났습니다.<br />
+          건강하게 자라 준 하온이의 첫 생일,<br />
+          귀한 걸음으로 함께 축복해 주세요.
+        </p>
+        <dl class="greeting__family">
+          <div>
+            <dt>정민준 · 한지우 <span>의 첫째</span></dt>
+            <dd>하온</dd>
+          </div>
+        </dl>
+      </section>
+
+      <!-- The date cards are scratched open; the countdown and calendar read the
+           party's start from data-event (an ISO date with its UTC offset). -->
+      <section class="section when" aria-labelledby="title-when" data-event="2027-03-20T12:00:00+09:00" data-event-name="돌잔치">
+        <p class="eyebrow">The Date</p>
+        <h2 class="section__title" id="title-when">날짜를 긁어서 확인해 주세요</h2>
+        <ul class="scratch-cards">
+          <li class="scratch-card">
+            <span class="scratch-card__value">3월</span>
+            <canvas class="scratch-card__foil" data-scratch aria-label="긁어서 월 확인하기"></canvas>
+          </li>
+          <li class="scratch-card">
+            <span class="scratch-card__value">20일</span>
+            <canvas class="scratch-card__foil" data-scratch aria-label="긁어서 일 확인하기"></canvas>
+          </li>
+          <li class="scratch-card">
+            <span class="scratch-card__value">토 12시</span>
+            <canvas class="scratch-card__foil" data-scratch aria-label="긁어서 시간 확인하기"></canvas>
+          </li>
+        </ul>
+        <div class="calendar" data-calendar></div>
+        <p class="countdown" data-countdown aria-live="off">
+          <span class="countdown__label">돌잔치까지</span>
+          <span class="countdown__units">
+            <span><b data-unit="days">0</b>일</span>
+            <span><b data-unit="hours">00</b>시간</span>
+            <span><b data-unit="minutes">00</b>분</span>
+            <span><b data-unit="seconds">00</b>초</span>
+          </span>
+        </p>
+      </section>
+
+      <section class="section gallery" aria-labelledby="title-gallery">
+        <p class="eyebrow">Gallery</p>
+        <h2 class="section__title" id="title-gallery">하온이의 한 해</h2>
+        <ul class="gallery__track">
+          <li><img src="/src/assets/gallery-hands.webp" alt="엄마 손가락을 꼭 쥔 아기 손" loading="lazy" /></li>
+          <li><img src="/src/assets/gallery-shoes.webp" alt="색동 한복 위에 놓인 꽃신과 복주머니" loading="lazy" /></li>
+          <li><img src="/src/assets/gallery-cake.webp" alt="초 하나를 꽂은 첫 생일 케이크와 무지개떡" loading="lazy" /></li>
+        </ul>
+        <p class="gallery__hint">옆으로 넘겨 보세요</p>
+      </section>
+
+      <section class="section venue" aria-labelledby="title-venue">
+        <p class="eyebrow">Location</p>
+        <h2 class="section__title" id="title-venue">오시는 길</h2>
+        <img class="venue__image" src="/src/assets/venue.webp" alt="돌상과 둥근 테이블이 차려진 정원 레스토랑 연회실" loading="lazy" />
+        <div class="venue__place">
+          <p class="venue__name">온담 가든 2층 연회실</p>
+          <p class="venue__address">서울 성동구 서울숲2길</p>
+          <button class="chip" type="button" data-clipboard="서울 성동구 서울숲2길">주소 복사</button>
+        </div>
+        <div class="venue__maps">
+          <a class="map-link" href="https://map.naver.com/p/search/%EC%84%9C%EC%9A%B8%EC%88%B22%EA%B8%B8" target="_blank" rel="noopener">네이버 지도</a>
+          <a class="map-link" href="https://map.kakao.com/link/search/%EC%84%9C%EC%9A%B8%EC%88%B22%EA%B8%B8" target="_blank" rel="noopener">카카오맵</a>
+          <a class="map-link" href="https://www.google.com/maps/search/?api=1&amp;query=%EC%84%9C%EC%9A%B8%EC%88%B22%EA%B8%B8" target="_blank" rel="noopener">구글 지도</a>
+        </div>
+        <dl class="venue__ways">
+          <div>
+            <dt>지하철</dt>
+            <dd>수인분당선 서울숲역 5번 출구에서 도보 7분</dd>
+          </div>
+          <div>
+            <dt>버스</dt>
+            <dd>성동03 · 서울숲 정류장 하차</dd>
+          </div>
+          <div>
+            <dt>주차</dt>
+            <dd>건물 지하 주차장 2시간 무료 (안내데스크에서 등록)</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="section gift" aria-labelledby="title-gift">
+        <p class="eyebrow">With Love</p>
+        <h2 class="section__title" id="title-gift">마음 전하실 곳</h2>
+        <p class="section__lead">함께하지 못하시는 분들을 위해 계좌를 안내해 드려요.</p>
+        <details class="account">
+          <summary>하온이 부모님 계좌</summary>
+          <ul>
+            <li>
+              <span>아빠 정민준 · 예시은행 000-0000-0001</span>
+              <button class="chip" type="button" data-clipboard="예시은행 000-0000-0001 정민준">복사</button>
+            </li>
+            <li>
+              <span>엄마 한지우 · 예시은행 000-0000-0002</span>
+              <button class="chip" type="button" data-clipboard="예시은행 000-0000-0002 한지우">복사</button>
+            </li>
+          </ul>
+        </details>
+        <p class="section__note">데모 초대장이라 계좌번호는 실제 계좌가 아닌 예시예요.</p>
+      </section>
+
+      <section class="section rsvp" aria-labelledby="title-rsvp">
+        <p class="eyebrow">R.S.V.P.</p>
+        <h2 class="section__title" id="title-rsvp">참석 의사 전하기</h2>
+        <p class="section__lead">식사 준비를 위해 3월 10일까지 알려주세요.</p>
+        <form class="rsvp__form" data-rsvp>
+          <fieldset class="segmented">
+            <legend>참석 여부</legend>
+            <label><input type="radio" name="attending" value="참석" required />참석할게요</label>
+            <label><input type="radio" name="attending" value="불참" />어려워요</label>
+          </fieldset>
+          <label class="field">
+            <span>성함</span>
+            <input type="text" name="name" autocomplete="name" required />
+          </label>
+          <label class="field">
+            <span>동행 인원 (본인 포함)</span>
+            <input type="number" name="guests" min="1" max="10" value="1" required />
+          </label>
+          <button class="btn" type="submit">전달하기</button>
+        </form>
+        <div class="rsvp__done" data-rsvp-done hidden>
+          <p class="rsvp__summary" data-rsvp-summary></p>
+          <p class="section__note">데모 초대장이라 실제로 전송되지는 않았어요.</p>
+          <button class="chip" type="button" data-rsvp-edit>다시 작성하기</button>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <p class="footer__thanks">함께해 주셔서 감사합니다</p>
+        <button class="chip" type="button" data-clipboard-url>초대장 링크 복사</button>
+        <p class="footer__names">Haon's First Birthday</p>
+      </footer>
+    </div>
+
+    <p class="toast" data-toast role="status" aria-live="polite"></p>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
