@@ -10,6 +10,7 @@ import { SceneTrack } from './film/scene-track.js';
 import { setupCalendar } from './invite/calendar.js';
 import { setupClipboard } from './invite/clipboard.js';
 import { setupCountdown } from './invite/countdown.js';
+import { setupGallery } from './invite/gallery.js';
 import { setupRsvp } from './invite/rsvp.js';
 import { setupScratchCards } from './invite/scratch-card.js';
 
@@ -182,6 +183,7 @@ async function init() {
   setupScratchCards(when.querySelectorAll('[data-scratch]'));
   setupCalendar(when.querySelector('[data-calendar]'), eventStart, eventName);
   setupCountdown(when.querySelector('[data-countdown]'), new Date(eventStart), eventName);
+  setupGallery(document.querySelector('[data-gallery]'));
   setupClipboard(document, document.querySelector('[data-toast]'));
   setupRsvp(document.querySelector('.rsvp'));
   revealSections();

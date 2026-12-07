@@ -65,8 +65,9 @@
           </div>
 
           <button class="open-hint" type="button" data-open-hint>
-            <span>봉투를 열어주세요</span>
-            <span class="open-hint__track" aria-hidden="true"></span>
+            <span class="open-hint__label">봉투를 눌러 열어주세요</span>
+            <span class="open-hint__sub">또는 아래로 천천히 스크롤</span>
+            <span class="open-hint__arrow" aria-hidden="true"></span>
           </button>
         </div>
 
@@ -129,15 +130,20 @@
         </p>
       </section>
 
-      <section class="section gallery" aria-labelledby="title-gallery">
+      <section class="section gallery" aria-labelledby="title-gallery" data-gallery>
         <p class="eyebrow">Gallery</p>
         <h2 class="section__title" id="title-gallery">하온이의 한 해</h2>
-        <ul class="gallery__track">
+        <ul class="gallery__track" data-gallery-track>
           <li><img src="/src/assets/gallery-hands.webp" alt="엄마 손가락을 꼭 쥔 아기 손" loading="lazy" /></li>
           <li><img src="/src/assets/gallery-shoes.webp" alt="색동 한복 위에 놓인 꽃신과 복주머니" loading="lazy" /></li>
           <li><img src="/src/assets/gallery-cake.webp" alt="초 하나를 꽂은 첫 생일 케이크와 무지개떡" loading="lazy" /></li>
         </ul>
-        <p class="gallery__hint">옆으로 넘겨 보세요</p>
+        <div class="gallery__nav">
+          <button class="gallery__button" type="button" data-gallery-prev aria-label="이전 사진">‹</button>
+          <span class="gallery__count" data-gallery-count aria-live="polite"></span>
+          <button class="gallery__button" type="button" data-gallery-next aria-label="다음 사진">›</button>
+        </div>
+        <p class="gallery__hint">옆으로 밀거나 화살표를 눌러 넘겨 보세요</p>
       </section>
 
       <section class="section venue" aria-labelledby="title-venue">

@@ -194,46 +194,56 @@ a {
   z-index: 5;
   display: grid;
   justify-items: center;
-  gap: 12px;
-  padding: 12px 20px;
+  gap: 6px;
+  padding: 14px 22px 10px;
   border: 0;
-  background: none;
+  border-radius: 999px;
+  /* A soft paper backing keeps the hint readable over the bright envelope. */
+  background: rgba(251, 250, 247, 0.72);
+  box-shadow: 0 4px 24px rgba(43, 39, 35, 0.08);
   color: var(--ink);
   font: inherit;
-  font-size: 12px;
-  letter-spacing: 0.2em;
   white-space: nowrap;
   translate: -50% 0;
   cursor: pointer;
 }
 
-.open-hint__track {
-  position: relative;
-  width: 1px;
-  height: 36px;
-  overflow: hidden;
-  background: color-mix(in srgb, currentColor 20%, transparent);
+.open-hint__label {
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
 }
 
-.open-hint__track::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: currentColor;
-  animation: open-hint 1.8s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+.open-hint__sub {
+  font-size: 12px;
+  color: rgba(43, 39, 35, 0.7);
+}
+
+/* A chevron that keeps nudging downward: the film plays as the page scrolls. */
+.open-hint__arrow {
+  width: 12px;
+  height: 12px;
+  margin-top: 2px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  rotate: 45deg;
+  animation: open-hint 1.6s ease-in-out infinite;
 }
 
 @keyframes open-hint {
-  from {
-    translate: 0 -100%;
+  0%,
+  100% {
+    translate: 0 -3px;
+    opacity: 0.45;
   }
-  to {
-    translate: 0 100%;
+  50% {
+    translate: 0 4px;
+    opacity: 1;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .open-hint__track::after {
+  .open-hint__arrow {
     animation: none;
   }
 }
@@ -512,6 +522,57 @@ a {
   width: 100%;
   aspect-ratio: 2 / 3;
   object-fit: cover;
+}
+
+.gallery__track[data-dragging] {
+  scroll-snap-type: none;
+  cursor: grabbing;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .gallery__track {
+    cursor: grab;
+  }
+}
+
+.gallery__nav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
+
+.gallery__button {
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color 0.3s, opacity 0.3s;
+}
+
+.gallery__button:hover:not(:disabled),
+.gallery__button:focus-visible {
+  border-color: var(--ink);
+}
+
+.gallery__button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.gallery__count {
+  min-width: 3em;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  color: var(--ink-soft);
 }
 
 .gallery__hint {
